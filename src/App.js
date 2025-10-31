@@ -1,9 +1,55 @@
 import AddQuest from "./Components/AddQuest.js";
 import { useState } from "react";
-import QuestsList from "./Components/QuestList.js";
+import QuestList from "./Components/QuestList.js";
+
+
+
 
 function App() {
+  const localQuests = JSON.parse(window.localStorage.getItem("quests")) || [];
   const [quests, setQuests] = useState([]);
+
+  function saveEditQuest(quest, title) {
+    let auxQuests = quests;
+
+    const editedQuest = {
+      id: quest.id,
+      title: title || quest.title,
+      status: quest.status,
+      created_at: quest.created_at,
+    };
+
+    const findQuestPosition = auxQuests.findIndex(
+      (quest) => quest.id === editedQuest.id
+    );
+
+    auxQuests.splice(findQuestPosition, 1, editedQuest);
+
+    localStorage.setItem("quests", JSON.stringify(auxQuests));
+
+    getQuests();
+  }
+
+  function saveConcludedQuest(quest) {
+    let auxQuests = quests;
+
+    const editedQuest = {
+      id: quest.id,
+      title:quest.title,
+      status: "concluído",
+      created_at: quest.created_at,
+    };
+
+    const findQuestPosition = auxQuests.findIndex(
+      (quest) => quest.id === editedQuest.id
+    );
+
+    auxQuests.splice(findQuestPosition, 1, editedQuest);
+
+    localStorage.setItem("quests", JSON.stringify(auxQuests));
+
+    getQuests();
+  }
 
   function saveAddQuest(title) {
     let auxQuests = quests;
@@ -43,7 +89,11 @@ function App() {
           Quests to do
         </h1>
         <AddQuest saveAddQuest={saveAddQuest} />
-        <QuestsList quests={quests}/>
+        <QuestList 
+         quests={quests}
+         saveEditQuest={saveEditQuest}
+         saveConcludedQuest={saveConcludedQuest}
+        />
       </div>
     </div>
   )
